@@ -86,16 +86,16 @@ The app is signed ad-hoc, not notarised, so Gatekeeper refuses the first launch.
 xattr -dr com.apple.quarantine /Applications/DisplayDeck.app
 ```
 
-To use the keyboard brightness keys, grant Accessibility in **System Settings → Privacy & Security → Accessibility**. The panel links straight there.
+For keyboard brightness, click **Réglages** in DisplayDeck to open the privacy controls. The Accessibility pane appears as **Contrôle de l’appareil et accès aux données** on macOS 27 in French. The brightness sliders work without this permission.
 
-**After every update, do it again.** The app is signed ad-hoc, so each build has a different code signature, and macOS matches the Accessibility grant against the signature of the version that was granted. The old entry stays in the list and looks correct while interception is refused. Remove DisplayDeck from the list with the **−** button and add the new copy back. The panel says so when it detects the mismatch.
+**If the switch is on but the keys still control the laptop**, click **Voir dans le Finder** to locate the running copy. For everyday use, quit other copies and launch `/Applications/DisplayDeck.app`. An ad hoc update can leave the old signature in the list. Select the old entry, remove it with the **-** button, then add the running copy with **+** and enable it. Leave System Settings or reopen the panel. **Touches actives** means that the keyboard listener is running.
 
 ## Build from source
 
 ```bash
 git clone https://github.com/Roadmvn/DisplayDeck.git
 cd DisplayDeck
-./scripts/build-app.sh      # build/DisplayDeck.app
+./scripts/build-app.sh      # build/DisplayDeck Dev.app (separate app identity)
 ./scripts/make-dmg.sh       # build/DisplayDeck.dmg
 ```
 

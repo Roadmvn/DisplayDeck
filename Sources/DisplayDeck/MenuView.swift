@@ -16,7 +16,7 @@ struct MenuView: View {
             Divider()
             KeyboardSection(mediaKeys: mediaKeys)
             Divider()
-            Button("Quitter DisplayDeck", action: quit)
+            Button("Quitter \(DisplayDeckApp.appName)", action: quit)
                 .keyboardShortcut("q")
         }
         .padding(14)
@@ -196,30 +196,29 @@ private struct KeyboardSection: View {
                 .controlSize(.mini)
                 .disabled(!mediaKeys.isAuthorized)
 
-            if mediaKeys.isAuthorized {
-                if mediaKeys.isEnabled && !mediaKeys.isIntercepting {
-                    // cas typique après une mise à jour : l'autorisation vise l'ancienne version
-                    Text("macOS déclare l'app autorisée mais refuse l'interception. Retirez DisplayDeck de la liste d'accessibilité puis rajoutez-le.")
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
-                    Button("Ouvrir les Réglages") { MediaKeys.openAccessibilitySettings() }
-                        .font(.caption)
-                        .buttonStyle(.link)
-                } else {
-                    Text("Majuscule + Option pour un pas fin.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                Text("Intercepter les touches de luminosité demande l'accès à l'accessibilité.")
+            if !mediaKeys.isAuthorized || (mediaKeys.isEnabled && !mediaKeys.isIntercepting) {
+                Text(mediaKeys.isAuthorized
+                     ? "macOS n’a pas activé les touches de luminosité."
+                     : "Autorisez \(DisplayDeckApp.appName) dans les réglages de confidentialité pour utiliser les touches.")
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Déjà autorisé ? Retirez l’ancienne entrée avec le bouton - puis ajoutez la copie affichée dans le Finder avec le bouton +.")
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Autoriser…") { mediaKeys.requestAuthorization() }
-                    Button("Ouvrir les Réglages") { MediaKeys.openAccessibilitySettings() }
+                    if !mediaKeys.isAuthorized {
+                        Button("Autoriser…") { mediaKeys.requestAuthorization() }
+                    }
+                    Button("Réglages") { MediaKeys.openAccessibilitySettings() }
+                    Button("Voir dans le Finder") { MediaKeys.revealRunningApp() }
+                        .help(Bundle.main.bundleURL.path)
                 }
                 .font(.caption)
                 .buttonStyle(.link)
+            } else if mediaKeys.isIntercepting {
+                Text("Touches actives. Majuscule + Option pour un pas fin.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
         }
     }

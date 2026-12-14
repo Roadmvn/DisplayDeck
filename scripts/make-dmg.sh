@@ -3,9 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-app="build/DisplayDeck.app"
-# toujours reconstruire : un DMG fait à partir d'un ancien build passerait inaperçu
-./scripts/build-app.sh
+# Ne pas laisser une seconde copie de la version distribuée à côté du projet.
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+app="$stage/DisplayDeck.app"
+./scripts/build-app.sh --distribution "$stage"
 
 # dmgbuild écrit la mise en page de la fenêtre (fond, positions) sans piloter le Finder,
 # donc ça marche aussi en CI

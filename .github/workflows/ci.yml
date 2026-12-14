@@ -15,11 +15,21 @@ jobs:
       - name: Install dmgbuild
         run: pipx install dmgbuild==1.6.7
 
+      - name: Verify the development app has its own identity
+        run: |
+          ./scripts/build-app.sh
+          app="build/DisplayDeck Dev.app"
+          codesign --verify --strict -R='identifier "com.roadmvn.DisplayDeck.dev"' "$app"
+          test "$(plutil -extract CFBundleName raw "$app/Contents/Info.plist")" = "DisplayDeck Dev"
+
       - name: Build app and DMG
         run: ./scripts/make-dmg.sh
 
-      - name: Verify bundle
-        run: ./scripts/verify-bundle.sh
+      - name: Verify the distributed bundle and the build directory
+        run: |
+          ./scripts/verify-bundle.sh
+          test ! -e build/DisplayDeck.app
+          codesign --verify --strict -R='identifier "com.roadmvn.DisplayDeck.dev"' "build/DisplayDeck Dev.app"
 
       - uses: actions/upload-artifact@v7
         with:

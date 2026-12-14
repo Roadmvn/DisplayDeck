@@ -34,9 +34,14 @@ Quit DisplayDeck from its menu, then delete `/Applications/DisplayDeck.app`.
 Requires the Xcode command line tools (Swift 6). Building the DMG also needs [dmgbuild](https://github.com/dmgbuild/dmgbuild), which lays out the install window: `brew install pipx && pipx install dmgbuild`.
 
 ```sh
-./scripts/build-app.sh   # universal build/DisplayDeck.app, signed ad hoc
-./scripts/make-dmg.sh    # rebuilds, then build/DisplayDeck.dmg and its checksum
-open build/DisplayDeck.app
+./scripts/build-app.sh   # universal build with a separate development identity
+open "build/DisplayDeck Dev.app"
+./scripts/make-dmg.sh    # builds the distribution app in a temporary directory
+./scripts/verify-bundle.sh
 ```
 
-For a quick debug build: `swift build` then `.build/debug/DisplayDeck`.
+DisplayDeck Dev uses `com.roadmvn.DisplayDeck.dev` and keeps its own privacy entry and preferences. Run only one copy while testing the keyboard. Older checkouts may have left `build/DisplayDeck.app` behind. Launch the installed app from Applications for daily use.
+
+Both scripts sign ad hoc by default. To use an existing Apple signing identity, set `DISPLAYDECK_SIGN_IDENTITY` to its name or fingerprint before building. Use the same identity and bundle identifier for successive builds. An unavailable identity fails the build. Switching from ad hoc signing requires a fresh permission grant.
+
+For a quick debug build, run `swift build` then `.build/debug/DisplayDeck`.

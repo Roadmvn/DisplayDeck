@@ -2,6 +2,10 @@ import SwiftUI
 
 @main
 struct DisplayDeckApp: App {
+    static var appName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "DisplayDeck"
+    }
+
     @StateObject private var displays: DisplayManager
     @StateObject private var virtualDisplays = VirtualDisplays()
     @StateObject private var mediaKeys: MediaKeys
@@ -15,7 +19,7 @@ struct DisplayDeckApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("DisplayDeck", systemImage: "display.2") {
+        MenuBarExtra(Self.appName, systemImage: "display.2") {
             MenuView(displays: displays, virtualDisplays: virtualDisplays, mediaKeys: mediaKeys)
         }
         .menuBarExtraStyle(.window)
